@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Full Moon Theatre Planning — 2-Year Calendar &amp; Moon Path Diagram</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="brand">
+        <div class="brand-moon" aria-hidden="true">🌕</div>
+        <div>
+          <h1>Full Moon Theatre Planning</h1>
+          <p class="subtitle">
+            2-Year Full Moon Ephemeris &amp; 7-Day Polar Moon Path Diagram (&minus;3d to +3d)
+          </p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <label class="control-group" for="tzSelect">
+          <span>Timezone</span>
+          <select id="tzSelect" aria-label="Display Timezone">
+            <option value="location" selected>Location Local (Auto DST)</option>
+            <option value="utc">UTC (Notebook default)</option>
+            <option value="local">Browser Local (Auto DST)</option>
+          </select>
+        </label>
+        <div class="control-group">
+          <label for="startDateInput">Start Date</label>
+          <div class="date-input-group" id="startDateGroup">
+            <input
+              type="text"
+              id="startDateInput"
+              class="date-text-input mono"
+              placeholder="YYYY-MM-DD"
+              aria-label="Start Date (type YYYY-MM-DD and press Enter, or use calendar)"
+            />
+            <button
+              type="button"
+              id="startDatePickerBtn"
+              class="date-picker-btn"
+              title="Open calendar"
+              aria-label="Open calendar"
+              aria-expanded="false"
+            >
+              📅
+            </button>
+            <div id="calendarPopover" class="calendar-popover" hidden role="dialog" aria-label="Choose Start Date"></div>
+          </div>
+        </div>
+        <button
+          type="button"
+          id="exportPdfBtn"
+          class="btn btn-secondary btn-sm"
+          title="Export a multi-page PDF report with the 2-year table and Moon Path Diagram for every Full Moon"
+        >
+          Export PDF Report
+        </button>
+        <button
+          type="button"
+          id="themeToggleBtn"
+          class="btn btn-ghost btn-sm"
+          title="Switch between Dark and Light mode"
+          aria-label="Switch color theme"
+        >
+          ☀ Light
+        </button>
+      </div>
+    </header>
+
+    <!-- Address Search & Location Bar -->
+    <section class="search-panel card" aria-label="Location Search">
+      <div class="search-panel-layout">
+        <div class="search-panel-left">
+          <form id="searchForm" class="search-form" autocomplete="off">
+            <div class="search-input-wrap">
+              <span class="search-icon" aria-hidden="true">⌖</span>
+              <input
+                type="text"
+                id="addressInput"
+                placeholder="Enter any address, city, theatre, or lat, lon (e.g. Montpellier, FR or 44.003, 3.77861)"
+                aria-label="World address or coordinates"
+              />
+              <ul id="searchCandidates" class="candidates-dropdown" hidden></ul>
+            </div>
+            <button type="submit" id="searchBtn" class="btn btn-primary">
+              Search Location
+            </button>
+            <button type="button" id="geoBtn" class="btn btn-secondary" title="Use your browser's current location">
+              Use My Location
+            </button>
+          </form>
+
+          <div class="presets-row">
+            <span class="presets-label">Presets:</span>
+            <div id="presetChips" class="preset-chips"></div>
+          </div>
+
+          <div id="statusMessage" class="status-banner" hidden></div>
+
+          <div id="locationSummary" class="location-summary">
+            <div class="loc-main">
+              <span class="loc-badge">Active Site</span>
+              <strong id="locName">—</strong>
+              <span id="locAddress" class="loc-address"></span>
+              <span id="dstStatusBadge" class="dst-badge"></span>
+            </div>
+            <div class="loc-coords">
+              <label class="coord-field" for="latInput">
+                <span>Lat</span>
+                <input
+                  type="number"
+                  id="latInput"
+                  class="coord-input mono"
+                  step="any"
+                  min="-90"
+                  max="90"
+                  aria-label="Latitude in decimal degrees"
+                />
+              </label>
+              <label class="coord-field" for="lonInput">
+                <span>Lon</span>
+                <input
+                  type="number"
+                  id="lonInput"
+                  class="coord-input mono"
+                  step="any"
+                  min="-180"
+                  max="180"
+                  aria-label="Longitude in decimal degrees"
+                />
+              </label>
+              <span class="sep">·</span>
+              <span id="locDms" class="mono"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="world-map-box" title="World Map — Click anywhere to pick coordinates">
+          <div id="worldMiniMap"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Content: 2-Year Full Moon Table + Polar Moon Path Diagram -->
+    <main class="workspace-grid">
+      <!-- Left: Next 2 Years Full Moon Events Table -->
+      <section class="card table-panel" aria-label="Upcoming Full Moon Events">
+        <div class="panel-header">
+          <div>
+            <h2>Next Two Years of Full Moons</h2>
+            <p class="panel-desc" id="tableSubtitle">
+              Select any Full Moon row to plot its 7-day Moon Path Diagram (&minus;3 to +3 days).
+            </p>
+          </div>
+          <button type="button" id="exportCsvBtn" class="btn btn-ghost btn-sm">
+            Export CSV
+          </button>
+        </div>
+
+        <div class="table-scroll">
+          <table class="events-table" id="fullMoonTable">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Full Moon Time</th>
+                <th title="Moon Azimuth and Altitude at exact Full Moon instant">FM Az / Alt</th>
+                <th title="Highest Moon culmination within +/-12h of exact Full Moon">Highest Moon</th>
+                <th>Max Az / Alt</th>
+                <th class="col-center">Phase</th>
+              </tr>
+            </thead>
+            <tbody id="fullMoonTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Right: Moon Path Polar Diagram (-3d to +3d) -->
+      <section class="card chart-panel" aria-label="Moon Path Polar Diagram">
+        <div class="panel-header">
+          <div>
+            <h2 id="chartTitle">Moon Path Diagram</h2>
+            <p class="panel-desc" id="chartSubtitle">
+              3 days before through 3 days after selected Full Moon (10-minute intervals above horizon)
+            </p>
+          </div>
+          <button type="button" id="exportPngBtn" class="btn btn-ghost btn-sm">
+            Export PNG
+          </button>
+        </div>
+
+        <!-- Diagram Controls -->
+        <div class="chart-toolbar">
+          <div class="segmented" role="group" aria-label="Color Mode">
+            <button type="button" class="seg-btn active" data-color-mode="altitude">
+              Night / Day Altitude
+            </button>
+            <button type="button" class="seg-btn" data-color-mode="day">
+              Color by Day (&minus;3..+3)
+            </button>
+          </div>
+
+          <div class="toggle-checks">
+            <label><input type="checkbox" id="toggleHourLabels" checked /> Hours</label>
+            <label><input type="checkbox" id="toggleDayLabels" checked /> Dates</label>
+            <label><input type="checkbox" id="toggleArcLines" checked /> Arcs</label>
+          </div>
+        </div>
+
+        <!-- Polar Canvas Container -->
+        <div class="canvas-stage">
+          <canvas id="moonPolarCanvas" aria-label="Polar Moon Path Diagram"></canvas>
+          <div id="chartTooltip" class="chart-tooltip" hidden></div>
+        </div>
+
+        <!-- Legend -->
+        <div class="chart-legend" id="chartLegend"></div>
+
+        <!-- Selected Full Moon Details & Rhino Versors -->
+        <div class="event-details-grid" id="eventDetails"></div>
+
+        <!-- Optional Fisheye Sky Overlay (inspired by notebook) -->
+        <details class="fisheye-drawer">
+          <summary>Fisheye Sky Overlay (Optional — North at top, auto-flipped horizontally)</summary>
+          <div class="fisheye-controls">
+            <label class="btn btn-secondary btn-sm file-btn">
+              Upload Fisheye Image
+              <input type="file" id="fisheyeFileInput" accept="image/*" hidden />
+            </label>
+            <button type="button" id="loadSampleFisheyeBtn" class="btn btn-ghost btn-sm">
+              Load Repo Sample (fmt-up_corrected.jpg)
+            </button>
+            <button type="button" id="clearFisheyeBtn" class="btn btn-ghost btn-sm" hidden>
+              Clear Overlay
+            </button>
+            <label class="opacity-control">
+              <span>Opacity</span>
+              <input type="range" id="fisheyeOpacity" min="0.1" max="0.9" step="0.05" value="0.45" />
+            </label>
+          </div>
+        </details>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>
+        Inspired by <code>Full_Moon_Theatre_Planning.ipynb</code> · Astronomical algorithms per Jean Meeus (ELP-2000/82 &amp; Ch. 49) · Geocoding via OpenStreetMap Nominatim
+      </span>
+    </footer>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
