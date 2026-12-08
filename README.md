@@ -1,13 +1,17 @@
 # Full Moon Theatre Planning
 
-This repository includes a Jupyter notebook to help planning the Full Moon Theatre events.
+This repository includes a Jupyter notebook and a web application to help planning the Full Moon Theatre events.
 
 ## Prerequisites
+
+For the Jupyter Notebook:
 
 * [Python 3.x](https://www.python.org/)
 * [Pip](https://pypi.org/project/pip/) python package installer
 
 ## Dependencies
+
+For the Jupyter Notebook: 
 
 * [Jupyter](https://jupyter.org/) Notebook
 * geopy
@@ -50,19 +54,21 @@ On Windows systems:
 py -m jupyter
 ```
 
-Navigate to the `Full_Moon_Theatre_Planning.ipynb` notebook. Tweak and execute as needed for your project.
+Navigate to `notebook/Full_Moon_Theatre_Planning.ipynb`. Tweak the settings cell (preset, address or coordinates, start date, timezone/Auto-DST, Dark/Light theme, color scale) and execute as needed for your project.
 
 The overlay images for the fisheye projection are stored in the `img` folder.
 
 ## Web Application
 
-A zero-dependency web application inspired by the planning notebook is available in the `web/` directory.
+The web application does not have any dependency.
 
 ### Features
 
-* **World Address Search**: Geocode any address, city, or venue worldwide via OpenStreetMap Nominatim, enter direct `lat, lon` coordinates, use browser geolocation, or pick from notebook venue presets.
-* **Next Two Years of Full Moons**: Interactive table listing exact Full Moon date/time, day of week, azimuth/altitude, highest Moon culmination time/azimuth/altitude, phase emoji, and Supermoon/Micromoon indicators (with CSV export).
-* **7-Day Polar Moon Path Diagram (&minus;3d to +3d)**: Selecting any Full Moon row plots the Moon's path from 3 days before through 3 days after at 10-minute intervals, clearly marking the exact Full Moon event (luminous beacon, crosshair &amp; callout) and highest culmination, with interactive tooltips, hourly/daily coloring, Rhino orthogonal versors, optional horizontally-flipped fisheye sky overlay, and PNG export.
+* **World Address Search & SVG World Map**: Geocode any address, city, or venue worldwide via OpenStreetMap Nominatim, edit decimal latitude/longitude directly, use browser geolocation, or pick from the 7 curated venue presets on an interactive Natural Earth SVG world map with continent zoom.
+* **Automatic Daylight Saving Time (DST)**: Automatically resolves IANA timezones, adjusts every event to DST, displays live DST status, and annotates any DST clock-change transition falling inside the 7-day Moon Path window.
+* **Next Two Years of Full Moons**: Interactive table listing exact Full Moon date/time, day of week, traditional Full Moon name (*Wolf Moon* through *Cold Moon*, plus *Harvest Moon* & *Blue Moon*), azimuth/altitude, highest Moon culmination, distance, Supermoon/Micromoon tags, and phase emoji (with CSV export).
+* **7-Day Polar Moon Path Diagram (&minus;3d to +3d)**: Plots the Moon's path from 3 days before through 3 days after at 10-minute intervals using a Night (shades of yellow) / Day (shades of blue) altitude color scale (or Color by Day), clearly marking the exact Full Moon event outside the sky dome, highest culmination, DST transitions, Rhino orthogonal versors, optional horizontally-flipped fisheye sky overlay, switchable Dark / Light mode, and PNG export.
+* **Comprehensive Report Exports**: Export the complete 2-year table plus every Full Moon's 7-day Moon Path Diagram to **PDF**, **PowerPoint (`.pptx`)**, or **Google Slides** (available in both the web app and the Jupyter notebook).
 
 ### Running Locally
 
@@ -72,4 +78,4 @@ Serve the repository root with Python's built-in HTTP server (no external depend
 python3 -m http.server 8000
 ```
 
-Then open [http://localhost:8000/web/](http://localhost:8000/web/) in your browser.
+Then open [http://localhost:8000/](http://localhost:8000/) in your browser.

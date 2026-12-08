@@ -151,7 +151,7 @@ export async function exportComprehensivePdfReport({
       <tr>
         <td class="num">${i + 1}</td>
         <td class="mono"><strong>${fmFmt.dateStr}</strong>${sizeBadge}</td>
-        <td>${fmFmt.dow}</td>
+        <td>${fmFmt.dow} · <span class="moon-name">${escapeHtml(ev.moonName)}</span></td>
         <td class="mono">${fmFmt.timeStr} ${escapeHtml(fmTz.label)}${dstBadge}</td>
         <td class="mono">${ev.azimuth.toFixed(1)}° / ${ev.altitude.toFixed(1)}°</td>
         <td class="mono">${hiFmt.timeStr} (${hiFmt.dateStr.slice(5)})</td>
@@ -239,7 +239,7 @@ export async function exportComprehensivePdfReport({
         <div class="page-head">
           <div>
             <div class="kicker">Full Moon #${i + 1} of ${fullMoons.length} · ${escapeHtml(location.label)}</div>
-            <h2>${fmFmt.dateStr} (${fmFmt.dow})</h2>
+            <h2>${fmFmt.dateStr} (${fmFmt.dow}) — ${escapeHtml(ev.moonName)}</h2>
             <div class="sub">7-Day Moon Path Window: ${startFmt.dateStr} to ${endFmt.dateStr} (±3 days) · ${escapeHtml(dstSummary)}</div>
           </div>
           <div class="page-phase">${ev.highest.phaseEmoji}</div>

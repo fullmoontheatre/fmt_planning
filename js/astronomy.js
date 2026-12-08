@@ -547,6 +547,50 @@ function findHighestMoonNearFullMoon(fullMoonDate, latDeg, lonDeg) {
   return best;
 }
 
+const MONTHLY_FULL_MOON_NAMES = [
+  "Wolf Moon",
+  "Snow Moon",
+  "Worm Moon",
+  "Pink Moon",
+  "Flower Moon",
+  "Strawberry Moon",
+  "Buck Moon",
+  "Sturgeon Moon",
+  "Corn Moon",
+  "Hunter's Moon",
+  "Beaver Moon",
+  "Cold Moon",
+];
+
+/**
+ * Return the traditional name for a Full Moon (including Harvest Moon closest
+ * to the September equinox and Blue Moon for a second Full Moon in one month).
+ */
+export function getFullMoonName(date, prevFullMoonDate = null) {
+  const year = date.getUTCFullYear();
+  const month = date.getUTCMonth();
+
+  // Second full moon in the same calendar month -> Blue Moon
+  if (
+    prevFullMoonDate &&
+    prevFullMoonDate.getUTCFullYear() === year &&
+    prevFullMoonDate.getUTCMonth() === month
+  ) {
+    return "Blue Moon";
+  }
+
+  // Harvest Moon: the Full Moon closest to the September equinox (~Sep 22.5)
+  if (month === 8 || month === 9) {
+    const eqMs = Date.UTC(year, 8, 22, 18, 0, 0);
+    const daysFromEq = Math.abs(date.getTime() - eqMs) / 86400000;
+    if (daysFromEq <= SYNODIC_MONTH / 2) {
+      return "Harvest Moon";
+    }
+  }
+
+  return MONTHLY_FULL_MOON_NAMES[month] || "Full Moon";
+}
+
 /**
  * Generate the table of all Full Moon events over the next `yearsAhead` years
  * (default: 2 years) starting from `startDate`.
@@ -568,11 +612,15 @@ export function getUpcomingFullMoons(
   let n = Math.floor((startYear - 2000) * 12.3685) - 2;
 
   const events = [];
+  let prevDate = null;
   for (let i = 0; i < 40; i++, n++) {
     const jd = fullMoonJDForLunation(n);
     const date = jdToDate(jd);
     const ms = date.getTime();
-    if (ms < startMs) continue;
+    if (ms < startMs) {
+      prevDate = date;
+      continue;
+    }
     if (ms > endMs) break;
 
     const pos = getMoonPosition(date, latDeg, lonDeg);
@@ -582,10 +630,13 @@ export function getUpcomingFullMoons(
       highest.azimuth,
       highest.altitude
     );
+    const moonName = getFullMoonName(date, prevDate);
+    prevDate = date;
 
     events.push({
       id: date.toISOString(),
       date,
+      moonName,
       azimuth: pos.azimuth,
       altitude: pos.altitude,
       aboveHorizon: pos.altitude > 0,

@@ -16,6 +16,10 @@ import {
 import { exportComprehensivePdfReport } from "./pdfReport.js";
 import { MoonPolarChart, getDayOffsetColor } from "./polarChart.js";
 import {
+  exportGoogleSlidesReport,
+  exportPowerPointReport,
+} from "./slidesReport.js";
+import {
   findDstTransitionInRange,
   getOffsetMinutesAtDate,
   getTimeZoneInfo,
@@ -73,6 +77,12 @@ const els = {
   fullMoonTbody: document.getElementById("fullMoonTbody"),
   exportCsvBtn: document.getElementById("exportCsvBtn"),
   exportPdfBtn: document.getElementById("exportPdfBtn"),
+  exportPptxBtn: document.getElementById("exportPptxBtn"),
+  exportGSlidesBtn: document.getElementById("exportGSlidesBtn"),
+  gSlidesModal: document.getElementById("gSlidesModal"),
+  gSlidesModalDesc: document.getElementById("gSlidesModalDesc"),
+  closeGSlidesModalBtn: document.getElementById("closeGSlidesModalBtn"),
+  doneGSlidesModalBtn: document.getElementById("doneGSlidesModalBtn"),
   themeToggleBtn: document.getElementById("themeToggleBtn"),
   exportPngBtn: document.getElementById("exportPngBtn"),
   chartTitle: document.getElementById("chartTitle"),
@@ -258,7 +268,7 @@ function renderFullMoonTable() {
       <td>
         <div class="date-cell">
           <span class="date-main mono">${fmFmt.dateStr}${sizeTag}</span>
-          <span class="date-dow">${fmFmt.dow}</span>
+          <span class="date-dow">${fmFmt.dow} · <span class="moon-name">${ev.moonName}</span></span>
         </div>
       </td>
       <td class="mono">
@@ -494,6 +504,7 @@ function exportTableCSV() {
   const header = [
     "date",
     "day_of_week",
+    "full_moon_name",
     "full_moon_time",
     "timezone",
     "dst_active",
@@ -514,6 +525,7 @@ function exportTableCSV() {
     return [
       fm.dateStr,
       fm.dow,
+      `"${ev.moonName}"`,
       fm.timeStr,
       `${fmTz.abbr} (${fmTz.offsetLabel})`,
       fmTz.isDST ? "yes" : "no",
@@ -940,6 +952,79 @@ els.exportPdfBtn.addEventListener("click", async () => {
   }
 });
 
+function buildCommonReportOptions(onProgress) {
+  return {
+    location: state.location,
+    startDate: state.startDate,
+    fullMoons: state.fullMoons,
+    tzMode: state.tzMode,
+    ianaTimeZone: getActiveIanaTimeZone(),
+    theme: state.theme,
+    chartOptions: {
+      theme: state.theme,
+      colorMode: state.colorMode,
+      showHourLabels: state.showHourLabels,
+      showDayLabels: state.showDayLabels,
+      showArcLines: state.showArcLines,
+      fisheyeImage: state.fisheyeImage,
+      fisheyeOpacity: state.fisheyeOpacity,
+    },
+    onProgress,
+  };
+}
+
+els.exportPptxBtn.addEventListener("click", async () => {
+  if (!state.fullMoons.length) return;
+  const origLabel = els.exportPptxBtn.textContent;
+  els.exportPptxBtn.disabled = true;
+  try {
+    const { filename, slideCount } = await exportPowerPointReport(
+      buildCommonReportOptions((done, total) => {
+        els.exportPptxBtn.textContent = `Slides (${done}/${total})…`;
+      })
+    );
+    showStatus(
+      `Downloaded PowerPoint report "${filename}" (${slideCount} slides).`,
+      "info"
+    );
+  } catch (err) {
+    showStatus(`Failed to generate PowerPoint report: ${err.message}`, "error");
+  } finally {
+    els.exportPptxBtn.disabled = false;
+    els.exportPptxBtn.textContent = origLabel;
+  }
+});
+
+function closeGSlidesModal() {
+  els.gSlidesModal.hidden = true;
+}
+
+els.closeGSlidesModalBtn.addEventListener("click", closeGSlidesModal);
+els.doneGSlidesModalBtn.addEventListener("click", closeGSlidesModal);
+els.gSlidesModal.addEventListener("click", (e) => {
+  if (e.target === els.gSlidesModal) closeGSlidesModal();
+});
+
+els.exportGSlidesBtn.addEventListener("click", async () => {
+  if (!state.fullMoons.length) return;
+  const origLabel = els.exportGSlidesBtn.textContent;
+  els.exportGSlidesBtn.disabled = true;
+  try {
+    const { filename, slideCount } = await exportGoogleSlidesReport(
+      buildCommonReportOptions((done, total) => {
+        els.exportGSlidesBtn.textContent = `Slides (${done}/${total})…`;
+      })
+    );
+    els.gSlidesModalDesc.innerHTML = `Downloaded <strong>${filename}</strong> (${slideCount} slides) in Google Slides–compatible 16:9 format.`;
+    els.gSlidesModal.hidden = false;
+  } catch (err) {
+    showStatus(`Failed to generate Google Slides deck: ${err.message}`, "error");
+  } finally {
+    els.exportGSlidesBtn.disabled = false;
+    els.exportGSlidesBtn.textContent = origLabel;
+  }
+});
+
 els.exportPngBtn.addEventListener("click", () => {
   const ev = state.fullMoons.find((e) => e.id === state.selectedEventId);
   const dateTag = ev ? ev.date.toISOString().slice(0, 10) : "diagram";
@@ -971,7 +1056,7 @@ els.fisheyeFileInput.addEventListener("change", (e) => {
 els.loadSampleFisheyeBtn.addEventListener("click", () => {
   const candidates = [
     "./assets/fmt-up_corrected.jpg",
-    "../img/fmt-up_corrected.jpg",
+    "./img/fmt-up_corrected.jpg",
   ];
   els.loadSampleFisheyeBtn.disabled = true;
   els.loadSampleFisheyeBtn.textContent = "Loading…";

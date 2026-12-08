@@ -52,14 +52,32 @@
             <div id="calendarPopover" class="calendar-popover" hidden role="dialog" aria-label="Choose Start Date"></div>
           </div>
         </div>
-        <button
-          type="button"
-          id="exportPdfBtn"
-          class="btn btn-secondary btn-sm"
-          title="Export a multi-page PDF report with the 2-year table and Moon Path Diagram for every Full Moon"
-        >
-          Export PDF Report
-        </button>
+        <div class="export-group" role="group" aria-label="Export Reports">
+          <button
+            type="button"
+            id="exportPdfBtn"
+            class="btn btn-secondary btn-sm"
+            title="Export a multi-page PDF report with the 2-year table and Moon Path Diagram for every Full Moon"
+          >
+            Export PDF
+          </button>
+          <button
+            type="button"
+            id="exportPptxBtn"
+            class="btn btn-secondary btn-sm"
+            title="Export a 16:9 PowerPoint (.pptx) slide deck with the 2-year table and Moon Path Diagram for every Full Moon"
+          >
+            Export PowerPoint
+          </button>
+          <button
+            type="button"
+            id="exportGSlidesBtn"
+            class="btn btn-secondary btn-sm"
+            title="Export a Google Slides-compatible 16:9 slide deck and open Google Slides to import"
+          >
+            Export Google Slides
+          </button>
+        </div>
         <button
           type="button"
           id="themeToggleBtn"
@@ -251,6 +269,34 @@
         Inspired by <code>Full_Moon_Theatre_Planning.ipynb</code> · Astronomical algorithms per Jean Meeus (ELP-2000/82 &amp; Ch. 49) · Geocoding via OpenStreetMap Nominatim
       </span>
     </footer>
+  </div>
+
+  <!-- Google Slides Quick-Import Modal -->
+  <div id="gSlidesModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="gSlidesModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="gSlidesModalTitle">Open in Google Slides</h3>
+        <button type="button" id="closeGSlidesModalBtn" class="modal-close" aria-label="Close">×</button>
+      </div>
+      <p id="gSlidesModalDesc" class="modal-desc"></p>
+      <ol class="modal-steps">
+        <li>Click <strong>Open Google Slides</strong> below to create a blank presentation.</li>
+        <li>In Google Slides, choose <strong>File → Import slides → Upload</strong> and select the downloaded <code>.pptx</code> file (or drag it into Google Drive and open with Google Slides).</li>
+      </ol>
+      <div class="modal-actions">
+        <a
+          href="https://docs.google.com/presentation/create"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-primary btn-sm"
+        >
+          Open Google Slides ↗
+        </a>
+        <button type="button" id="doneGSlidesModalBtn" class="btn btn-ghost btn-sm">
+          Done
+        </button>
+      </div>
+    </div>
   </div>
 
   <script type="module" src="./js/app.js"></script>
